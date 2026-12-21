@@ -71,3 +71,23 @@ jobs:
 
       - name: Build Analytics image
         run: docker build -f services/analytics/Dockerfile -t streamsphere-analytics:ci services/analytics
+
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install YAML validator
+        run: pip install pyyaml
+
+      - name: Validate OpenAPI YAML
+        run: python -c "import yaml; d=yaml.safe_load(open('docs/OPENAPI.yaml', encoding='utf-8')); assert d.get('openapi') == '3.0.3'; assert d.get('paths'); print('OpenAPI YAML validation passed')"
+
+      - name: Validate Postman collection JSON
+        run: python -c "import json; d=json.load(open('docs/POSTMAN_COLLECTION.json', encoding='utf-8')); assert d.get('info', {}).get('name') == 'StreamSphere API'; assert d.get('item'); print('Postman JSON validation passed')"
