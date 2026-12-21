@@ -8,7 +8,18 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "./db.js";
 
+
+
 export const app = express();
+
+app.get("/", (_req, res) => {
+  res.json({
+    status: "ok",
+    service: "StreamSphere API",
+    health: "/health",
+    readiness: "/api/v1/health/ready",
+  });
+});
 app.use((helmet as unknown as () => import("express").RequestHandler)());
 app.use(cors({ origin: process.env.WEB_ORIGIN || "http://localhost:3000" }));
 app.use(express.json({ limit: "2mb" }));
