@@ -1,4 +1,4 @@
-import express from "express";
+﻿import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
@@ -22,8 +22,6 @@ const demoCatalog = [
   { id:"ss-5", title:"Into the Wild", type:"MOVIE", genre:"Adventure", year:2024, description:"A search for meaning takes one traveler off the map.", posterUrl:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=600", backdropUrl:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1600", durationSeconds:6600, isPublished:true },
   { id:"ss-6", title:"Parallel", type:"MOVIE", genre:"Sci-Fi", year:2025, description:"Two timelines. One decision. Infinite consequences.", posterUrl:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600", backdropUrl:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600", durationSeconds:6000, isPublished:true }
 ];
-const progressStore = new Map<string, number>();
-const playlistStore = new Map<string, string[]>();
 function auth(req: express.Request, res: express.Response, next: express.NextFunction) {
   const token = req.headers.authorization?.replace(/^Bearer\s+/i, "");
   if (!token) return res.status(401).json({ error:"Authentication required" });
@@ -98,26 +96,118 @@ app.post("/api/v1/playback/:contentId", auth, async (req,res) => {
   } catch { return res.status(503).json({error:"Playback authorization unavailable; database required"}); }
 });
 app.put("/api/v1/progress/:contentId", auth, async (req,res) => {
-  const parsed = z.object({positionSeconds:z.number().int().min(0).max(86400)}).safeParse(req.body);
-  if(!parsed.success) return res.status(400).json({error:"positionSeconds must be a non-negative integer"});
-  const userId = (req as any).user.sub, key = `${userId}:${String(req.params.contentId)}`;
-  progressStore.set(key,parsed.data.positionSeconds);
+  const parsed = z.object({
+    positionSeconds:z.number().int().min(0).max(86400)
+  }).safeParse(req.body);
+
+  if(!parsed.success) {
+    return res.status(400).json({
+      error:"positionSeconds must be a non-negative integer"
+    });
+  }
+
+  const userId = (req as any).user.sub;
+  const contentId = String(req.params.contentId);
+
   try {
-    await prisma.watchProgress.upsert({where:{userId_contentId:{userId,contentId:String(req.params.contentId)}},create:{userId,contentId:String(req.params.contentId),positionSeconds:parsed.data.positionSeconds},update:{positionSeconds:parsed.data.positionSeconds}});
-  } catch {}
-  res.json({data:{contentId:String(req.params.contentId),positionSeconds:parsed.data.positionSeconds}});
+    const data = await prisma.watchProgress.upsert({
+      where:{userId_contentId:{userId,contentId}},
+      create:{userId,contentId,positionSeconds:parsed.data.positionSeconds},
+      update:{positionSeconds:parsed.data.positionSeconds}
+    });
+
+    return res.json({data});
+  } catch {
+    return res.status(503).json({
+      error:"Watch progress could not be saved"
+    });
+  }
 });
-app.get("/api/v1/progress", auth, (req,res) => {
-  const prefix = `${(req as any).user.sub}:`;
-  res.json({data:[...progressStore.entries()].filter(([k])=>k.startsWith(prefix)).map(([k,v])=>({contentId:k.slice(prefix.length),positionSeconds:v}))});
+
+app.get("/api/v1/progress", auth, async (req,res) => {
+  try {
+    const data = await prisma.watchProgress.findMany({
+      where:{userId:(req as any).user.sub},
+      orderBy:{updatedAt:"desc"},
+      select:{
+        contentId:true,
+        positionSeconds:true,
+        updatedAt:true
+      }
+    });
+
+    return res.json({data});
+  } catch {
+    return res.status(503).json({
+      error:"Watch history unavailable"
+    });
+  }
 });
-app.get("/api/v1/playlists", auth, (req,res) => res.json({data:[...playlistStore.entries()].filter(([k])=>k.startsWith(`${(req as any).user.sub}:`)).map(([k,v])=>({name:k.split(":").slice(1).join(":"),contentIds:v}))}));
-app.post("/api/v1/playlists", auth, (req,res) => {
-  const parsed = z.object({name:z.string().min(1).max(60),contentId:z.string().min(1)}).safeParse(req.body);
-  if(!parsed.success) return res.status(400).json({error:"Playlist name and contentId are required"});
-  const key = `${(req as any).user.sub}:${parsed.data.name}`, ids = playlistStore.get(key) || [];
-  if(!ids.includes(parsed.data.contentId)) ids.push(parsed.data.contentId);
-  playlistStore.set(key,ids); res.status(201).json({data:{name:parsed.data.name,contentIds:ids}});
+
+app.get("/api/v1/playlists", auth, async (req,res) => {
+  try {
+    const data = await prisma.playlist.findMany({
+      where:{userId:(req as any).user.sub},
+      orderBy:{createdAt:"desc"},
+      select:{
+        id:true,
+        name:true,
+        contentIds:true,
+        createdAt:true
+      }
+    });
+
+    return res.json({data});
+  } catch {
+    return res.status(503).json({
+      error:"Playlists unavailable"
+    });
+  }
+});
+
+app.post("/api/v1/playlists", auth, async (req,res) => {
+  const parsed = z.object({
+    name:z.string().trim().min(1).max(60),
+    contentId:z.string().min(1)
+  }).safeParse(req.body);
+
+  if(!parsed.success) {
+    return res.status(400).json({
+      error:"Playlist name and contentId are required"
+    });
+  }
+
+  const userId = (req as any).user.sub;
+  const {name,contentId} = parsed.data;
+
+  try {
+    const existing = await prisma.playlist.findFirst({
+      where:{userId,name}
+    });
+
+    let data;
+
+    if(existing) {
+      const contentIds = existing.contentIds.includes(contentId)
+        ? existing.contentIds
+        : [...existing.contentIds,contentId];
+
+      data = await prisma.playlist.update({
+        where:{id:existing.id},
+        data:{contentIds}
+      });
+    } else {
+      data = await prisma.playlist.create({
+        data:{userId,name,contentIds:[contentId]}
+      });
+    }
+
+    return res.status(201).json({data});
+  } catch {
+    return res.status(503).json({
+      error:"Playlist could not be saved"
+    });
+  }
 });
 app.post("/api/v1/admin/content", auth, admin, async (req,res) => {
   const parsed = z.object({title:z.string().min(1),description:z.string().optional(),genre:z.string().min(1),year:z.number().int().min(1900).max(2100),posterUrl:z.string().url().optional()}).safeParse(req.body);
