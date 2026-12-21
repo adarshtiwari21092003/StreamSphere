@@ -1,4 +1,4 @@
-# StreamSphere Ã¢â‚¬â€ 15 Assessment Evidence Matrix
+# StreamSphere ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 15 Assessment Evidence Matrix
 
 Status key: **Implemented in starter** = code/documentation exists; **Verify locally** = must run and capture passing evidence; **Pending external** = requires real provider/account/deployment evidence. Do not represent sandbox adapters or demo data as production integrations.
 
@@ -17,7 +17,7 @@ Status key: **Implemented in starter** = code/documentation exists; **Verify loc
 | 11 | Streaming CI/CD | GitHub Actions API and analytics test jobs | CI configured; latest GitHub Actions run reported green |
 | 12 | Streaming testing | Vitest API tests and pytest analytics tests | API tests 10/10 and analytics tests 3/3 passed; security and E2E coverage pending |
 | 13 | Streaming API documentation | OpenAPI source and Postman collection | OpenAPI YAML and Postman JSON syntax validated; contract-level validation pending |
-| 14 | Streaming deployment | Container builds and environment template | Local container setup only; HTTPS/CDN/backups/monitoring deployment pending |
+| 14 | Deployment | Docker Compose, environment template and deployment guide | Local five-service deployment verified; production cloud, HTTPS, CDN, backups and monitoring pending |
 | 15 | Streaming incident simulation | Runbook for failed processing, playback, entitlement, latency, storage | Runbook and controlled tabletop exercise record included; production incident exercise not performed |
 
 ## Required evidence before submission
