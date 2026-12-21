@@ -1,11 +1,11 @@
-services:
+﻿services:
   postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: streamsphere
       POSTGRES_PASSWORD: streamsphere_dev
       POSTGRES_DB: streamsphere
-    ports: ["5432:5432"]
+    ports: ["5544:5432"]
     volumes: [postgres_data:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U streamsphere -d streamsphere"]
@@ -14,7 +14,7 @@ services:
       retries: 10
   redis:
     image: redis:7-alpine
-    ports: ["6379:6379"]
+    ports: ["6384:6379"]
     healthcheck:
       test: ["CMD","redis-cli","ping"]
       interval: 5s
@@ -28,8 +28,8 @@ services:
       DATABASE_URL: postgresql://streamsphere:streamsphere_dev@postgres:5432/streamsphere?schema=public
       JWT_SECRET: ${JWT_SECRET:-local-demo-secret-change-before-deploy}
       API_PORT: 4000
-      WEB_ORIGIN: http://localhost:3000
-    ports: ["4000:4000"]
+      WEB_ORIGIN: http://localhost:3006
+    ports: ["4002:4000"]
     depends_on:
       postgres: { condition: service_healthy }
   web:
@@ -37,12 +37,14 @@ services:
       context: .
       dockerfile: Dockerfile.web
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:4000
-    ports: ["3000:3000"]
+      NEXT_PUBLIC_API_URL: http://localhost:4002
+    ports: ["3006:3000"]
     depends_on: [api]
   analytics:
     build:
       context: ./services/analytics
-    ports: ["8001:8000"]
+    ports: ["8011:8000"]
 volumes:
   postgres_data:
+
+

@@ -1,4 +1,4 @@
-# StreamSphere â€” 15 Assessment Evidence Matrix
+﻿# StreamSphere Ã¢â‚¬â€ 15 Assessment Evidence Matrix
 
 Status key: **Implemented in starter** = code/documentation exists; **Verify locally** = must run and capture passing evidence; **Pending external** = requires real provider/account/deployment evidence. Do not represent sandbox adapters or demo data as production integrations.
 
@@ -12,7 +12,7 @@ Status key: **Implemented in starter** = code/documentation exists; **Verify loc
 | 06 | FastAPI recommendations | Genre-affinity recommendations and new-user fallback | Starter implemented; analytics pytest 3/3 passed; benchmark pending |
 | 07 | Playback session engine | Subscription check and five-minute signed demo token | Partial; device concurrency, revocation, sync durability pending |
 | 08 | Media integrations | Explicit sandbox/mock integration boundary documented | Pending real object storage/CDN/payment/email providers |
-| 09 | Docker media infrastructure | Compose for web, API, analytics, PostgreSQL, Redis | Starter compose; build and persistence verification pending |
+| 09 | Docker media infrastructure | Compose for web, API, analytics, PostgreSQL, Redis | Verified locally: all five services started; API health/readiness, analytics health and web HTTP 200 passed; PostgreSQL and Redis healthy. Production deployment and backup/restore pending |
 | 10 | Git media workflow | Git ignore, CI workflow, release notes template | Repo workflow configuration pending branch protection/review evidence |
 | 11 | Streaming CI/CD | GitHub Actions API and analytics test jobs | CI configured; latest GitHub Actions run reported green |
 | 12 | Streaming testing | Vitest API tests and pytest analytics tests | API tests 10/10 and analytics tests 3/3 passed; security and E2E coverage pending |
@@ -25,3 +25,4 @@ Status key: **Implemented in starter** = code/documentation exists; **Verify loc
 - Screenshots/video of UI and API responses.
 - GitHub Actions successful run.
 - Deployment URL, HTTPS, storage/CDN and backup/restore evidence where required.
+
