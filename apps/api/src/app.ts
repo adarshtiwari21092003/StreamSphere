@@ -9,7 +9,7 @@ import { z } from "zod";
 import { prisma } from "./db.js";
 
 export const app = express();
-app.use(helmet());
+app.use((helmet as unknown as () => import("express").RequestHandler)());
 app.use(cors({ origin: process.env.WEB_ORIGIN || "http://localhost:3000" }));
 app.use(express.json({ limit: "2mb" }));
 app.use(rateLimit({ windowMs: 60_000, limit: 120 }));
@@ -313,5 +313,6 @@ app.use((err:any,_req:express.Request,res:express.Response,_next:express.NextFun
 });
 
 export default app;
+
 
 
