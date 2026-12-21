@@ -12,12 +12,12 @@ Status key: **Implemented in starter** = code/documentation exists; **Verify loc
 | 06 | FastAPI recommendations | Genre-affinity recommendations and new-user fallback | Starter implemented; analytics pytest 3/3 passed; benchmark pending |
 | 07 | Playback session engine | Subscription entitlement check and five-minute signed demo token; subscription history and manual grant/extension APIs | Partial; device concurrency, revocation, sync durability and real media delivery pending |
 | 08 | Media integrations | Explicit sandbox/mock integration boundary documented | Pending real object storage/CDN/payment/email providers |
-| 09 | Docker media infrastructure | Compose for web, API, analytics, PostgreSQL, Redis | Verified locally: all five services started; API health/readiness, analytics health and web HTTP 200 passed; PostgreSQL and Redis healthy. Production deployment and backup/restore pending |
+| 09 | Docker media infrastructure | Compose for web, API, analytics, PostgreSQL, Redis; reusable local smoke-test script | Verified locally: API, database readiness, analytics and frontend all returned HTTP 200; production deployment and backup/restore pending |
 | 10 | Git media workflow | Ignore rules, CI workflow, changelog, contribution guide and Git workflow evidence added | Core workflow documented; branch protection and review enforcement remain unverified |
 | 11 | Streaming CI/CD | GitHub Actions API and analytics test jobs | CI configured; latest GitHub Actions run reported green |
 | 12 | Streaming testing | Vitest API tests including subscription authorization and persistence mocks; pytest analytics tests | API tests 14/14 and analytics tests 3/3 passed; live database, security and E2E coverage pending |
 | 13 | Streaming API documentation | OpenAPI source and Postman collection include subscription history and staff grant endpoints | OpenAPI YAML and Postman JSON syntax validated; full API contract validation pending |
-| 14 | Deployment | Docker Compose, environment template and deployment guide | Local five-service deployment verified; production cloud, HTTPS, CDN, backups and monitoring pending |
+| 14 | Deployment | Docker Compose, deployment guide and documented local smoke-test evidence | Local API, database readiness, analytics and frontend smoke tests passed; production cloud, HTTPS, CDN, backups and monitoring pending |
 | 15 | Streaming incident simulation | Runbook for failed processing, playback, entitlement, latency, storage | Runbook and controlled tabletop exercise record included; production incident exercise not performed |
 
 ## Required evidence before submission
