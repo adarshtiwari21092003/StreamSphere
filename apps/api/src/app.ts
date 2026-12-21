@@ -311,3 +311,5 @@ app.get("/api/v1/analytics/summary", async (_req,res) => {
 app.use((err:any,_req:express.Request,res:express.Response,_next:express.NextFunction) => {
   res.status(500).json({error:"Unexpected server error",requestId:randomUUID()});
 });
+
+export default app;
