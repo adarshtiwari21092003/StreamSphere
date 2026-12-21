@@ -56,6 +56,63 @@ paths:
       responses:
         '200': { description: Short-lived demo token }
         '403': { description: Active subscription required }
+  /api/v1/subscriptions/me:
+    get:
+      summary: Get authenticated user's subscription history and current entitlement
+      description: Returns up to 20 recent subscriptions belonging to the authenticated user. Current is null when no unexpired active subscription exists.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Subscription history returned
+        '401':
+          description: Authentication required or token invalid
+        '503':
+          description: Subscription service unavailable
+
+  /api/v1/admin/subscriptions/grant:
+    post:
+      summary: Manually grant or extend a subscription
+      description: Restricted to ADMIN and SUBSCRIPTION_SUPPORT. This endpoint does not process or verify payments.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId, plan, durationDays]
+              properties:
+                userId:
+                  type: string
+                plan:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                durationDays:
+                  type: integer
+                  minimum: 1
+                  maximum: 365
+              example:
+                userId: user-id
+                plan: STANDARD
+                durationDays: 30
+      responses:
+        '200':
+          description: Existing active subscription extended
+        '201':
+          description: Manual subscription grant created
+        '400':
+          description: Invalid request body
+        '401':
+          description: Authentication required or token invalid
+        '403':
+          description: Caller lacks subscription support permissions
+        '404':
+          description: Target user not found
+        '503':
+          description: Subscription grant unavailable
 components:
   securitySchemes:
     bearerAuth:

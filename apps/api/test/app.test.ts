@@ -1,4 +1,4 @@
-﻿import { describe,it,expect,vi,afterEach } from "vitest";
+import { describe,it,expect,vi,afterEach } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import { app } from "../src/app.js";
@@ -169,5 +169,94 @@ describe("Playlist persistence", () => {
     expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({
       data:{contentIds:["ss-1"]}
     }));
+  });
+});
+
+describe("Subscription management", () => {
+  const supportToken = jwt.sign(
+    {sub:"support-user", role:"SUBSCRIPTION_SUPPORT"},
+    process.env.JWT_SECRET || "development-only-change-this-secret"
+  );
+  const supportAuth = {Authorization:`Bearer ${supportToken}`};
+
+  it("returns only the authenticated user's subscription history", async () => {
+    const spy = vi.spyOn(prisma.subscription, "findMany")
+      .mockResolvedValue([{
+        id:"sub-1",
+        userId:"test-user",
+        plan:"STANDARD",
+        status:"ACTIVE",
+        expiresAt:new Date(Date.now() + 86400000),
+        createdAt:new Date()
+      }] as any);
+
+    const r = await request(app)
+      .get("/api/v1/subscriptions/me")
+      .set(auth);
+
+    expect(r.status).toBe(200);
+    expect(r.body.current.plan).toBe("STANDARD");
+    expect(spy).toHaveBeenCalledWith(expect.objectContaining({
+      where:{userId:"test-user"}
+    }));
+  });
+
+  it("prevents a regular viewer from granting subscriptions", async () => {
+    const r = await request(app)
+      .post("/api/v1/admin/subscriptions/grant")
+      .set(auth)
+      .send({userId:"target-user",plan:"STANDARD",durationDays:30});
+
+    expect(r.status).toBe(403);
+  });
+
+  it("allows subscription support to grant a subscription", async () => {
+    vi.spyOn(prisma.user, "findUnique")
+      .mockResolvedValue({id:"target-user"} as any);
+    vi.spyOn(prisma.subscription, "findFirst")
+      .mockResolvedValue(null);
+    const createSpy = vi.spyOn(prisma.subscription, "create")
+      .mockResolvedValue({
+        id:"sub-new",
+        userId:"target-user",
+        plan:"STANDARD",
+        status:"ACTIVE",
+        expiresAt:new Date(Date.now() + 30 * 86400000)
+      } as any);
+
+    const r = await request(app)
+      .post("/api/v1/admin/subscriptions/grant")
+      .set(supportAuth)
+      .send({userId:"target-user",plan:"STANDARD",durationDays:30});
+
+    expect(r.status).toBe(201);
+    expect(r.body.data.plan).toBe("STANDARD");
+    expect(createSpy).toHaveBeenCalledOnce();
+  });
+
+  it("extends an existing active subscription instead of creating a duplicate", async () => {
+    vi.spyOn(prisma.user, "findUnique")
+      .mockResolvedValue({id:"target-user"} as any);
+    vi.spyOn(prisma.subscription, "findFirst")
+      .mockResolvedValue({
+        id:"sub-existing",
+        expiresAt:new Date(Date.now() + 5 * 86400000)
+      } as any);
+    const updateSpy = vi.spyOn(prisma.subscription, "update")
+      .mockResolvedValue({
+        id:"sub-existing",
+        plan:"PREMIUM",
+        status:"ACTIVE",
+        expiresAt:new Date(Date.now() + 35 * 86400000)
+      } as any);
+
+    const r = await request(app)
+      .post("/api/v1/admin/subscriptions/grant")
+      .set(supportAuth)
+      .send({userId:"target-user",plan:"PREMIUM",durationDays:30});
+
+    expect(r.status).toBe(200);
+    expect(r.body.message).toBe("Subscription extended");
+    expect(updateSpy).toHaveBeenCalledOnce();
   });
 });

@@ -5,18 +5,18 @@ Status key: **Implemented in starter** = code/documentation exists; **Verify loc
 | # | Assessment | Starter coverage | Honest status |
 |---|---|---|---|
 | 01 | Streaming frontend | Responsive discovery UI, search, genre filters, detail modal, watchlist | Implemented in starter; verify browser |
-| 02 | Streaming backend APIs | Catalog, auth, playback request, progress, playlists, admin content, analytics | Partial; API tests 10/10 passed, health and database readiness verified; live persistence tests still needed |
+| 02 | Streaming backend APIs | Catalog, auth, playback, progress, playlists, admin content, analytics and subscription management | API tests 14/14 passed; subscription history and staff-only manual grant/extension endpoints implemented; live persistence tests still needed |
 | 03 | Media database | Prisma models for users, content, assets, subscriptions, sessions, progress, playlists | Migration status up to date and database connected; production constraints and backup/restore verification pending |
-| 04 | Streaming security | JWT auth, role middleware, subscription-gated short-lived playback token | Partial; production token/session policy tests pending |
+| 04 | Streaming security | JWT auth, role checks, subscription-gated playback and staff-only subscription grants | Viewer grant denial and subscription-support authorization tests passed; production token/session policy tests pending |
 | 05 | Python media processing | FastAPI analytics service; media worker interface not connected | Partial; transcoding and thumbnails pending |
 | 06 | FastAPI recommendations | Genre-affinity recommendations and new-user fallback | Starter implemented; analytics pytest 3/3 passed; benchmark pending |
-| 07 | Playback session engine | Subscription check and five-minute signed demo token | Partial; device concurrency, revocation, sync durability pending |
+| 07 | Playback session engine | Subscription entitlement check and five-minute signed demo token; subscription history and manual grant/extension APIs | Partial; device concurrency, revocation, sync durability and real media delivery pending |
 | 08 | Media integrations | Explicit sandbox/mock integration boundary documented | Pending real object storage/CDN/payment/email providers |
 | 09 | Docker media infrastructure | Compose for web, API, analytics, PostgreSQL, Redis | Verified locally: all five services started; API health/readiness, analytics health and web HTTP 200 passed; PostgreSQL and Redis healthy. Production deployment and backup/restore pending |
 | 10 | Git media workflow | Ignore rules, CI workflow, changelog, contribution guide and Git workflow evidence added | Core workflow documented; branch protection and review enforcement remain unverified |
 | 11 | Streaming CI/CD | GitHub Actions API and analytics test jobs | CI configured; latest GitHub Actions run reported green |
-| 12 | Streaming testing | Vitest API tests and pytest analytics tests | API tests 10/10 and analytics tests 3/3 passed; security and E2E coverage pending |
-| 13 | Streaming API documentation | OpenAPI source and Postman collection | OpenAPI YAML and Postman JSON syntax validated; contract-level validation pending |
+| 12 | Streaming testing | Vitest API tests including subscription authorization and persistence mocks; pytest analytics tests | API tests 14/14 and analytics tests 3/3 passed; live database, security and E2E coverage pending |
+| 13 | Streaming API documentation | OpenAPI source and Postman collection include subscription history and staff grant endpoints | OpenAPI YAML and Postman JSON syntax validated; full API contract validation pending |
 | 14 | Deployment | Docker Compose, environment template and deployment guide | Local five-service deployment verified; production cloud, HTTPS, CDN, backups and monitoring pending |
 | 15 | Streaming incident simulation | Runbook for failed processing, playback, entitlement, latency, storage | Runbook and controlled tabletop exercise record included; production incident exercise not performed |
 

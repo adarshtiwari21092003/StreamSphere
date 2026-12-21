@@ -1,4 +1,4 @@
-﻿import express from "express";
+import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
@@ -82,6 +82,93 @@ app.post("/api/v1/auth/login", async (req,res) => {
   } catch { return res.status(503).json({error:"Authentication service unavailable"}); }
 });
 app.get("/api/v1/me", auth, (req,res) => res.json({user:(req as any).user}));
+// Current user's subscription history and active entitlement.
+app.get("/api/v1/subscriptions/me", auth, async (req,res) => {
+  const user = (req as any).user;
+  try {
+    const subscriptions = await prisma.subscription.findMany({
+      where:{userId:user.sub},
+      orderBy:{createdAt:"desc"},
+      take:20
+    });
+    const now = Date.now();
+    const current = subscriptions.find(
+      (item) => item.status === "ACTIVE" && new Date(item.expiresAt).getTime() > now
+    ) ?? null;
+    return res.json({current, data:subscriptions});
+  } catch {
+    return res.status(503).json({error:"Subscription service unavailable"});
+  }
+});
+
+// Manual subscription grant: restricted to ADMIN and SUBSCRIPTION_SUPPORT.
+// This endpoint does not process or verify payments.
+app.post("/api/v1/admin/subscriptions/grant", auth, async (req,res) => {
+  const actor = (req as any).user;
+  if (actor.role !== "ADMIN" && actor.role !== "SUBSCRIPTION_SUPPORT") {
+    return res.status(403).json({error:"Insufficient permissions"});
+  }
+
+  const parsed = z.object({
+    userId:z.string().min(1),
+    plan:z.string().trim().min(1).max(40),
+    durationDays:z.number().int().min(1).max(365)
+  }).safeParse(req.body);
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      error:"userId, plan and durationDays (1-365) are required"
+    });
+  }
+
+  try {
+    const target = await prisma.user.findUnique({
+      where:{id:parsed.data.userId},
+      select:{id:true}
+    });
+    if (!target) return res.status(404).json({error:"User not found"});
+
+    const now = new Date();
+    const existing = await prisma.subscription.findFirst({
+      where:{
+        userId:target.id,
+        status:"ACTIVE",
+        expiresAt:{gt:now}
+      },
+      orderBy:{expiresAt:"desc"}
+    });
+
+    const baseDate = existing && existing.expiresAt > now
+      ? existing.expiresAt
+      : now;
+    const expiresAt = new Date(
+      baseDate.getTime() + parsed.data.durationDays * 24 * 60 * 60 * 1000
+    );
+
+    if (existing) {
+      const subscription = await prisma.subscription.update({
+        where:{id:existing.id},
+        data:{plan:parsed.data.plan, status:"ACTIVE", expiresAt}
+      });
+      return res.json({message:"Subscription extended", data:subscription});
+    }
+
+    const subscription = await prisma.subscription.create({
+      data:{
+        userId:target.id,
+        plan:parsed.data.plan,
+        status:"ACTIVE",
+        expiresAt
+      }
+    });
+    return res.status(201).json({
+      message:"Manual subscription grant created",
+      data:subscription
+    });
+  } catch {
+    return res.status(503).json({error:"Subscription grant unavailable"});
+  }
+});
 app.post("/api/v1/playback/:contentId", auth, async (req,res) => {
   const user = (req as any).user;
   try {
