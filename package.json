@@ -1,0 +1,14 @@
+{
+  "name": "streamsphere",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["apps/api", "apps/web"],
+  "scripts": {
+    "dev": "npm run dev -w @streamsphere/api",
+    "dev:web": "npm run dev -w @streamsphere/web",
+    "build": "npm run build -w @streamsphere/api && npm run build -w @streamsphere/web",
+    "test": "npm run test -w @streamsphere/api",
+    "db:generate": "npm run db:generate -w @streamsphere/api",
+    "db:migrate": "npm run db:migrate -w @streamsphere/api"
+  }
+}

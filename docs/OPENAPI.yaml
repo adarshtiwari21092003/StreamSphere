@@ -1,0 +1,64 @@
+openapi: 3.0.3
+info:
+  title: StreamSphere API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000
+paths:
+  /health:
+    get:
+      summary: API health
+      responses:
+        '200': { description: Healthy }
+  /api/v1/catalog:
+    get:
+      summary: List published catalog
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: genre
+          schema: { type: string }
+      responses:
+        '200': { description: Catalog results }
+  /api/v1/auth/register:
+    post:
+      summary: Register viewer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 10 }
+      responses:
+        '201': { description: Registered }
+        '400': { description: Invalid input }
+  /api/v1/auth/login:
+    post:
+      summary: Login
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+  /api/v1/playback/{contentId}:
+    post:
+      summary: Request subscription-authorized playback token
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: contentId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Short-lived demo token }
+        '403': { description: Active subscription required }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

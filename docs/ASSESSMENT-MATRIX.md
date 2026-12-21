@@ -1,0 +1,27 @@
+# StreamSphere — 15 Assessment Evidence Matrix
+
+Status key: **Implemented in starter** = code/documentation exists; **Verify locally** = must run and capture passing evidence; **Pending external** = requires real provider/account/deployment evidence. Do not represent sandbox adapters or demo data as production integrations.
+
+| # | Assessment | Starter coverage | Honest status |
+|---|---|---|---|
+| 01 | Streaming frontend | Responsive discovery UI, search, genre filters, detail modal, watchlist | Implemented in starter; verify browser |
+| 02 | Streaming backend APIs | Catalog, auth, playback request, progress, playlists, admin content, analytics | Partial; DB setup and API tests required |
+| 03 | Media database | Prisma models for users, content, assets, subscriptions, sessions, progress, playlists | Schema drafted; migration/constraints verification pending |
+| 04 | Streaming security | JWT auth, role middleware, subscription-gated short-lived playback token | Partial; production token/session policy tests pending |
+| 05 | Python media processing | FastAPI analytics service; media worker interface not connected | Partial; transcoding and thumbnails pending |
+| 06 | FastAPI recommendations | Genre-affinity recommendations and new-user fallback | Implemented starter; run pytest and benchmark |
+| 07 | Playback session engine | Subscription check and five-minute signed demo token | Partial; device concurrency, revocation, sync durability pending |
+| 08 | Media integrations | Explicit sandbox/mock integration boundary documented | Pending real object storage/CDN/payment/email providers |
+| 09 | Docker media infrastructure | Compose for web, API, analytics, PostgreSQL, Redis | Starter compose; build and persistence verification pending |
+| 10 | Git media workflow | Git ignore, CI workflow, release notes template | Repo workflow configuration pending branch protection/review evidence |
+| 11 | Streaming CI/CD | GitHub Actions API and analytics test jobs | CI configured; successful GitHub run must be captured |
+| 12 | Streaming testing | Vitest API tests and pytest analytics tests | Tests authored; execution and expanded security/E2E coverage pending |
+| 13 | Streaming API documentation | OpenAPI source and Postman collection | Draft included; validate against running API |
+| 14 | Streaming deployment | Container builds and environment template | Local container setup only; HTTPS/CDN/backups/monitoring deployment pending |
+| 15 | Streaming incident simulation | Runbook for failed processing, playback, entitlement, latency, storage | Runbook included; conduct and capture controlled exercise |
+
+## Required evidence before submission
+- `npm test`, `npm run build`, analytics `pytest`, Docker Compose startup logs.
+- Screenshots/video of UI and API responses.
+- GitHub Actions successful run.
+- Deployment URL, HTTPS, storage/CDN and backup/restore evidence where required.

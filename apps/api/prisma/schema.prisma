@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  VIEWER
+  CONTENT_EDITOR
+  MEDIA_OPS
+  SUBSCRIPTION_SUPPORT
+  ADMIN
+}
+enum AssetStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  role Role @default(VIEWER)
+  createdAt DateTime @default(now())
+  watchProgress WatchProgress[]
+  playlists Playlist[]
+  subscriptions Subscription[]
+  sessions PlaybackSession[]
+}
+model Content {
+  id String @id @default(cuid())
+  title String
+  description String @default("")
+  type String @default("MOVIE")
+  genre String @default("Drama")
+  year Int @default(2025)
+  maturityRating String @default("PG-13")
+  posterUrl String @default("")
+  backdropUrl String @default("")
+  durationSeconds Int @default(5400)
+  isPublished Boolean @default(false)
+  createdAt DateTime @default(now())
+  assets MediaAsset[]
+  progress WatchProgress[]
+}
+model MediaAsset {
+  id String @id @default(cuid())
+  contentId String
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  storageKey String
+  status AssetStatus @default(PENDING)
+  createdAt DateTime @default(now())
+}
+model Subscription {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan String
+  status SubscriptionStatus @default(ACTIVE)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+model PlaybackSession {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contentId String
+  tokenId String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+model WatchProgress {
+  id String @id @default(cuid())
+  userId String
+  contentId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  positionSeconds Int @default(0)
+  updatedAt DateTime @updatedAt
+  @@unique([userId, contentId])
+}
+model Playlist {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name String
+  contentIds String[]
+  createdAt DateTime @default(now())
+}
