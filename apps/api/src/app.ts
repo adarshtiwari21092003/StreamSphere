@@ -1,7 +1,7 @@
-import express from "express";
+﻿import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { randomUUID } from "node:crypto";
@@ -313,3 +313,4 @@ app.use((err:any,_req:express.Request,res:express.Response,_next:express.NextFun
 });
 
 export default app;
+
