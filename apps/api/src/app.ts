@@ -1,6 +1,6 @@
 ﻿import express from "express";
 import cors from "cors";
-import helmet from "helmet";
+import * as helmetModule from "helmet";
 import { rateLimit } from "express-rate-limit";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -9,7 +9,7 @@ import { z } from "zod";
 import { prisma } from "./db.js";
 
 export const app = express();
-app.use(helmet());
+app.use(helmetModule.default());
 app.use(cors({ origin: process.env.WEB_ORIGIN || "http://localhost:3000" }));
 app.use(express.json({ limit: "2mb" }));
 app.use(rateLimit({ windowMs: 60_000, limit: 120 }));
